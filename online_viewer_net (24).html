@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KHATFA | خطفه - The Houses of Heritage</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* --- DYNAMIC THEME SYSTEM --- */
+        :root {
+            /* Default Portal Theme */
+            --hdr-bg: #0A2126; --hdr-text: #FFFFFF; --hdr-border: #C5A059;
+            --bg: #F7F5F0; --text: #2C2C2C; --accent: #C5A059; --card-bg: #FFFFFF;
+        }
+        body.theme-wear {
+            --hdr-bg: #FFFDF9; --hdr-text: #1A1A1A; --hdr-border: #1A1A1A;
+            --bg: #FFFDF9; --text: #111111; --accent: #8C7A6B; --card-bg: #F5F2EB;
+        }
+        body.theme-furniture {
+            --hdr-bg: #3E2723; --hdr-text: #F4EFE6; --hdr-border: #D84315;
+            --bg: #F4EFE6; --text: #271E1A; --accent: #D84315; --card-bg: #FFFFFF;
+        }
+        body.theme-accessories {
+            --hdr-bg: #050505; --hdr-text: #D4AF37; --hdr-border: #222222;
+            --bg: #121212; --text: #E0E0E0; --accent: #D4AF37; --card-bg: #1A1A1A;
+        }
+
+        /* --- GLOBAL RESET --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        body { font-family: 'Lato', sans-serif; background-color: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; transition: background-color 0.5s ease, color 0.5s ease; }
+        h1, h2, h3, .logo { font-family: 'Playfair Display', serif; }
+        a { text-decoration: none; color: inherit; display: inline-block; transition: transform 0.2s; cursor: pointer; }
+        a:active { transform: scale(0.95); }
+
+        /* --- SPA VIEW CONTROLLER --- */
+        .page-view { display: none; animation: fadeIn 0.6s ease; }
+        .page-view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- NAVIGATION --- */
+        header {
+            background-color: var(--hdr-bg); color: var(--hdr-text); padding: 1.5rem 5%;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100; border-bottom: 2px solid var(--hdr-border); transition: all 0.5s ease;
+        }
+        .logo { font-size: 2rem; font-weight: 700; letter-spacing: 2px; color: var(--accent); cursor: pointer;}
+        .logo span { color: var(--hdr-text); font-weight: 400; }
+        .nav-icons { display: flex; gap: 1.5rem; font-size: 1.2rem; align-items: center; }
+        .nav-icons i { cursor: pointer; transition: color 0.3s ease; }
+        .nav-icons i:hover { color: var(--accent); }
+        .return-portal-btn { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; border: 1px solid var(--hdr-border); padding: 5px 15px; border-radius: 20px; transition: all 0.3s; display: none; }
+        .return-portal-btn:hover { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+        
+        .search-container { display: flex; align-items: center; border: 1px solid transparent; border-radius: 20px; transition: all 0.3s ease; padding: 4px 10px; }
+        .search-container.active { border-color: var(--accent); background: rgba(255,255,255,0.1); }
+        .search-container input { width: 0; border: none; background: transparent; color: var(--hdr-text); outline: none; transition: width 0.3s ease; padding: 0; font-family: 'Lato', sans-serif; }
+        .search-container.active input { width: 160px; padding: 0 10px; }
+        .search-container input::placeholder { color: var(--hdr-text); opacity: 0.6; }
+
+        .user-profile-btn { display: flex; align-items: center; gap: 8px; cursor: pointer; transition: transform 0.2s, color 0.3s; }
+        .user-profile-btn:active { transform: scale(0.9); }
+        .user-profile-btn:hover { color: var(--accent); }
+        .user-greeting { font-size: 0.9rem; font-family: 'Playfair Display', serif; display: none; }
+
+        .cart-icon-container { position: relative; cursor: pointer; display: inline-block; transition: transform 0.2s; }
+        .cart-icon-container:active { transform: scale(0.9); }
+        .cart-badge { position: absolute; top: -8px; right: -10px; background-color: var(--accent); color: #111; font-size: 0.7rem; font-weight: bold; width: 18px; height: 18px; border-radius: 50%; display: flex; justify-content: center; align-items: center; }
+        @keyframes cartBounce { 0% { transform: scale(1); } 40% { transform: scale(1.3) translateY(-4px); } 70% { transform: scale(0.9) translateY(2px); } 100% { transform: scale(1); } }
+        .animate-bounce { animation: cartBounce 0.5s ease-in-out; }
+
+        /* --- GLOBAL BUTTONS & TITLES --- */
+        .btn { padding: 12px 30px; background-color: var(--accent); color: #fff; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; border: 2px solid var(--accent); transition: all 0.2s ease; cursor: pointer; display: inline-block; text-align: center;}
+        .btn:hover { background-color: transparent; color: var(--accent); }
+        .btn:active { transform: scale(0.94); }
+        .btn-outline { padding: 10px 20px; background: transparent; border: 1px solid var(--accent); color: var(--text); cursor: pointer; transition: all 0.2s ease; width: 100%; font-weight: bold; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+        .btn-outline:hover { background: var(--accent); color: #fff; }
+        .btn-outline:active { transform: scale(0.96); }
+
+        .section-title { text-align: center; font-size: 2.5rem; margin: 4rem 0 2rem; color: var(--text); position: relative; }
+        .section-title::after { content: ''; display: block; width: 80px; height: 3px; background-color: var(--accent); margin: 10px auto 0; }
+
+        /* --- MODALS (Auth, Checkout & Search) --- */
+        .auth-overlay, .checkout-overlay, .search-modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1001; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: all 0.3s ease; backdrop-filter: blur(5px); }
+        .checkout-overlay { background: var(--bg); display: block; overflow-y: auto; z-index: 2000; }
+        .auth-overlay.active, .checkout-overlay.active, .search-modal-overlay.active { opacity: 1; visibility: visible; }
+        
+        .auth-box { background: var(--bg); padding: 3rem; width: 90%; max-width: 450px; position: relative; text-align: center; border: 1px solid var(--hdr-border); display: none; animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .auth-box.active { display: block; }
+        .search-box { display: block; max-width: 600px; padding: 3rem 2rem; }
+        
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .auth-box h2 { color: var(--text); font-size: 2rem; margin-bottom: 1rem; }
+        
+        .auth-warning, .error-note { color: #cc0000; font-size: 0.85rem; font-weight: bold; margin-bottom: 15px; padding: 10px; background: rgba(204, 0, 0, 0.1); border-left: 3px solid #cc0000; display: none; text-align: left; }
+
+        .close-auth { position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 1.5rem; color: var(--text); cursor: pointer; transition: color 0.3s; }
+        .close-auth:hover { color: var(--accent); }
+        .auth-input { width: 100%; padding: 12px 15px; margin-bottom: 15px; border: 1px solid var(--hdr-border); background: var(--card-bg); color: var(--text); font-family: 'Lato', sans-serif; font-size: 1rem; outline: none; }
+        .auth-input:focus { border-color: var(--accent); }
+        .input-row { display: flex; gap: 15px; }
+        .auth-switch { font-size: 0.9rem; color: var(--text); opacity: 0.8;}
+        .auth-switch a { color: var(--accent); font-weight: bold; text-decoration: underline; margin-left: 5px; cursor: pointer; }
+
+        /* --- SMART SEARCH CATEGORY SELECTOR --- */
+        .category-selector { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center;}
+        .cat-btn { flex: 1; min-width: 100px; padding: 10px; border: 1px solid var(--hdr-border); background: transparent; color: var(--text); cursor: pointer; font-family: 'Lato', sans-serif; font-weight: bold; text-transform: uppercase; font-size: 0.8rem; transition: all 0.3s ease; }
+        .cat-btn.selected { background: var(--accent); color: #fff; border-color: var(--accent); }
+        .cat-btn:hover { background: var(--accent); color: #fff; }
+
+        /* --- SEARCH RESULTS PAGE WITH FILTERS --- */
+        .search-page-layout { display: flex; max-width: 1400px; margin: 4rem auto; padding: 0 5%; gap: 3rem; align-items: flex-start;}
+        .filters-sidebar { width: 250px; background: var(--card-bg); border: 1px solid var(--hdr-border); padding: 2rem; position: sticky; top: 100px; }
+        .filters-sidebar h3 { font-size: 1.5rem; color: var(--text); margin-bottom: 1.5rem; border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+        .filter-group { margin-bottom: 1.5rem; display: none; } 
+        .filter-group.active { display: block; animation: fadeIn 0.4s ease; }
+        .filter-group h4 { font-family: 'Lato', sans-serif; font-size: 1rem; margin-bottom: 10px; color: var(--text); opacity: 0.9; text-transform: uppercase; letter-spacing: 1px;}
+        .filter-option { display: block; margin-bottom: 8px; font-size: 0.95rem; cursor: pointer; color: var(--text); opacity: 0.8; transition: opacity 0.2s;}
+        .filter-option:hover { opacity: 1; color: var(--accent); }
+        .filter-option input { margin-right: 8px; accent-color: var(--accent); cursor: pointer;}
+        
+        .search-results-area { flex: 1; }
+        .search-results-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--hdr-border); padding-bottom: 10px;}
+        .search-results-header h2 { font-size: 2rem; color: var(--text); }
+        .search-results-count { font-family: 'Lato', sans-serif; opacity: 0.7; }
+
+        /* --- CHECKOUT OVERLAY --- */
+        .checkout-header { background-color: var(--hdr-bg); color: var(--hdr-text); padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--hdr-border); }
+        .close-checkout { background: none; border: none; color: var(--hdr-text); font-size: 1.2rem; cursor: pointer; transition: color 0.3s; }
+        .close-checkout:hover { color: var(--accent); }
+        .checkout-container { display: grid; grid-template-columns: 3fr 2fr; gap: 2rem; max-width: 1200px; margin: 2rem auto; padding: 0 5%; }
+        .checkout-section { background: var(--card-bg); padding: 2rem; border: 1px solid var(--hdr-border); border-radius: 5px; }
+        .checkout-section h3 { font-family: 'Playfair Display', serif; color: var(--text); font-size: 1.5rem; margin-bottom: 1.5rem; border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+        .checkout-form-group { margin-bottom: 1rem; }
+        .checkout-form-group label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 5px; color: var(--text); opacity: 0.8;}
+        .checkout-form-group input, .checkout-form-group select { width: 100%; padding: 10px; border: 1px solid var(--hdr-border); background: var(--bg); color: var(--text); font-family: 'Lato', sans-serif; }
+        .order-summary-items { max-height: 300px; overflow-y: auto; margin-bottom: 1rem; padding-right: 10px; }
+        .summary-item { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.9rem; border-bottom: 1px solid var(--hdr-border); padding-bottom: 10px; }
+        .summary-item-title { font-weight: bold; color: var(--text); }
+        .summary-item-price { color: var(--accent); }
+        .price-breakdown { border-top: 2px solid var(--hdr-border); padding-top: 1rem; margin-top: 1rem; }
+        .price-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1rem; color: var(--text);}
+        .price-row.total { font-size: 1.3rem; font-weight: bold; color: var(--accent); border-top: 2px dashed var(--hdr-border); padding-top: 10px; margin-top: 10px; }
+        
+        /* NEW: Payment Options Styles */
+        .payment-options { display: flex; flex-direction: column; gap: 15px; margin-top: 1rem; }
+        .payment-option { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 15px; border: 1px solid var(--hdr-border); border-radius: 5px; transition: all 0.3s ease; background: var(--bg); color: var(--text);}
+        .payment-option:hover { border-color: var(--accent); }
+        .payment-option input[type="radio"] { accent-color: var(--accent); transform: scale(1.3); cursor: pointer; }
+        .credit-card-details { display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px dashed var(--hdr-border); animation: fadeIn 0.4s ease;}
+        .credit-card-details.active { display: block; }
+
+        /* --- CART DRAWER & ENHANCED CHECKOUT BUTTON --- */
+        .cart-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 999; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+        .cart-overlay.active { opacity: 1; visibility: visible; }
+        .cart-drawer { position: fixed; top: 0; right: -400px; width: 400px; height: 100vh; background-color: var(--bg); z-index: 1000; box-shadow: -5px 0 15px rgba(0,0,0,0.3); transition: right 0.4s cubic-bezier(0.77, 0, 0.175, 1); display: flex; flex-direction: column; border-left: 2px solid var(--hdr-border);}
+        .cart-drawer.active { right: 0; }
+        .cart-header { padding: 20px; background-color: var(--hdr-bg); color: var(--hdr-text); display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--hdr-border);}
+        .cart-header h2 { font-size: 1.5rem; }
+        .close-cart { background: none; border: none; color: var(--hdr-text); font-size: 1.5rem; cursor: pointer; transition: color 0.3s, transform 0.2s; }
+        .close-cart:hover { color: var(--accent); }
+        .cart-items { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .cart-item { display: flex; align-items: center; gap: 15px; background: var(--card-bg); padding: 10px; border: 1px solid var(--hdr-border); border-radius: 5px; position: relative; animation: slideIn 0.3s ease forwards; }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; }
+        .cart-item-details { flex: 1; }
+        .cart-item-title { font-size: 0.9rem; font-weight: bold; color: var(--text); margin-bottom: 5px; }
+        .cart-item-price { color: var(--accent); font-size: 0.85rem; font-weight: bold; }
+        .remove-item { position: absolute; top: 10px; right: 10px; background: none; border: none; color: #cc0000; cursor: pointer; font-size: 1rem; transition: transform 0.2s; }
+        .remove-item:active { transform: scale(0.8); }
+        .empty-cart-msg { text-align: center; color: var(--text); opacity: 0.6; margin-top: 50px; font-style: italic; }
+        
+        .cart-footer { padding: 25px 20px; background-color: var(--card-bg); border-top: 2px solid var(--accent); text-align: center; box-shadow: 0 -10px 20px rgba(0,0,0,0.06); z-index: 10; }
+        .cart-total-wrap { display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: bold; color: var(--text); margin-bottom: 20px; }
+        .checkout-btn { width: 100%; border: none; padding: 18px 20px; font-size: 1.15rem; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; background: linear-gradient(135deg, var(--accent), #d1b477); color: #111; box-shadow: 0 5px 15px rgba(197, 160, 89, 0.4); border-radius: 4px; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; animation: pulseCheckout 2.5s infinite; }
+        .checkout-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(197, 160, 89, 0.6); color: #000; }
+        .checkout-btn i { margin-right: 8px; font-size: 1.1rem; }
+        @keyframes pulseCheckout { 0% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0.5); } 70% { box-shadow: 0 0 0 15px rgba(197, 160, 89, 0); } 100% { box-shadow: 0 0 0 0 rgba(197, 160, 89, 0); } }
+
+        /* --- PRODUCT DETAIL PAGE --- */
+        .pdp-container { display: flex; flex-wrap: wrap; gap: 4rem; max-width: 1200px; margin: 4rem auto; padding: 0 5%; }
+        .pdp-image-col { flex: 1; min-width: 300px; display: flex; justify-content: center; align-items: flex-start; }
+        .pdp-image-col img { width: 100%; max-height: 600px; object-fit: contain; border: 1px solid var(--hdr-border); background: var(--card-bg); padding: 1rem; box-shadow: 0 15px 40px rgba(0,0,0,0.08); border-radius: 4px;}
+        .pdp-info-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; justify-content: center; }
+        .pdp-brand-tag { font-size: 0.9rem; text-transform: uppercase; color: var(--accent); letter-spacing: 2px; font-weight: bold; margin-bottom: 10px; }
+        .pdp-title { font-size: 3rem; color: var(--text); margin-bottom: 1rem; line-height: 1.1; }
+        .pdp-price { font-size: 2.2rem; color: var(--text); font-weight: bold; margin-bottom: 2rem; font-family: 'Lato', sans-serif; border-bottom: 1px solid var(--hdr-border); padding-bottom: 1rem;}
+        .pdp-desc { font-size: 1.1rem; color: var(--text); opacity: 0.85; margin-bottom: 2rem; line-height: 1.8; }
+        .pdp-features { list-style: none; margin-bottom: 3rem; padding-left: 5px; }
+        .pdp-features li { margin-bottom: 0.8rem; display: flex; align-items: flex-start; gap: 10px; opacity: 0.9; font-size: 1.05rem;}
+        .pdp-features li i { color: var(--accent); margin-top: 5px; font-size: 0.8rem;}
+        .related-section { max-width: 1200px; margin: 5rem auto 2rem; padding: 0 5%; }
+        .related-section h3 { font-size: 2rem; color: var(--text); border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 2rem; font-family: 'Playfair Display', serif;}
+
+        /* --- BANNERS --- */
+        .portal-slideshow-section { position: relative; height: 65vh; width: 100%; cursor: pointer; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; }
+        .slideshow-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background: #000; }
+        .slideshow-bg img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.5s ease-in-out, transform 6s ease-in-out; transform: scale(1.05); filter: brightness(0.6); }
+        .slideshow-bg img.active { opacity: 1; transform: scale(1); }
+        .slideshow-overlay { position: relative; z-index: 2; color: #fff; padding: 3rem 5rem; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2); transition: transform 0.4s ease, background 0.4s ease; backdrop-filter: blur(2px); }
+        .portal-slideshow-section:hover .slideshow-overlay { transform: scale(1.05); background: rgba(0,0,0,0.6); border-color: var(--accent); }
+        .slideshow-overlay h2 { font-size: 3.5rem; letter-spacing: 4px; margin-bottom: 1.5rem; }
+        .btn-white-outline { padding: 12px 30px; border: 2px solid #fff; color: #fff; text-transform: uppercase; font-weight: bold; letter-spacing: 2px; transition: all 0.3s ease; }
+        .portal-slideshow-section:hover .btn-white-outline { background: var(--accent); border-color: var(--accent); }
+
+        .portal-hero { height: 70vh; background: linear-gradient(rgba(10, 33, 38, 0.4), rgba(10, 33, 38, 0.8)), url('https://images.unsplash.com/photo-1596525147817-2936a2a0ab13?auto=format&fit=crop&q=80&w=1920') center/cover; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; color: #fff; padding: 0 20px; }
+        .slogan-container { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); padding: 2rem 4rem; border-radius: 2px; border: 1px solid rgba(197, 160, 89, 0.3); box-shadow: 0 10px 30px rgba(0,0,0,0.3); margin-bottom: 1.5rem; }
+        .portal-hero h1 { font-size: 3.8rem; margin-bottom: 0; color: #FFFFFF; line-height: 1.2; letter-spacing: 1px; }
+        .portal-hero h1 span.highlight { color: var(--accent); font-style: italic; font-weight: 700; }
+        .portal-hero p { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 3px; opacity: 0.9; font-weight: 300; margin-top: 1rem; }
+
+        /* --- PRODUCTS GRID RE-USABLE --- */
+        .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; padding: 4rem 0; width: 100%;}
+        .product-card { background: var(--card-bg); padding: 1.5rem; text-align: center; border: 1px solid var(--hdr-border); transition: box-shadow 0.4s ease, transform 0.4s ease; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-card:hover { box-shadow: 0 15px 30px rgba(0,0,0,0.1); transform: translateY(-5px); }
+        .product-image-container { height: 350px; width: 100%; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; position: relative;}
+        .product-image-container img { max-width: 100%; max-height: 100%; object-fit: contain; transition: transform 0.5s ease; }
+        .product-image-container:hover img { transform: scale(1.08); }
+        .product-title { font-size: 1.2rem; margin-bottom: 0.5rem; font-family: 'Playfair Display', serif; color: var(--text); }
+        .product-price { color: var(--accent); font-weight: 700; font-size: 1.1rem; margin-bottom: 1.5rem; }
+        .products-container-full { padding: 4rem 10%; } 
+
+        @media (max-width: 900px) {
+            .search-page-layout { flex-direction: column; }
+            .filters-sidebar { width: 100%; position: static; display: flex; gap: 20px; overflow-x: auto;}
+            .filters-sidebar h3 { display: none; }
+            .filter-group { flex: 1; min-width: 150px; }
+        }
+        @media (max-width: 768px) {
+            .checkout-container, .pdp-container { grid-template-columns: 1fr; }
+            .cart-drawer { width: 100%; right: -100%; }
+            .pdp-title { font-size: 2.5rem; }
+            .slideshow-overlay h2 { font-size: 2rem; }
+            .slideshow-overlay { padding: 2rem; }
+            .portal-hero h1 { font-size: 2.5rem; }
+            .slogan-container { padding: 1.5rem 2rem; }
+            .search-container.active input { width: 100px; }
+        }
+    </style>
+</head>
+<body class="theme-portal">
+
+    <header>
+        <div class="logo nav-sound-trigger" onclick="switchPage('page-portal', 'theme-portal')">KHATFA <span>| خطفه</span></div>
+        <div class="nav-icons">
+            <a id="backBtn" class="return-portal-btn nav-sound-trigger" onclick="goBackToCategory()"><i class="fas fa-arrow-left"></i> Go Back</a>
+            
+            <div class="user-profile-btn" id="openSearchModalBtn" style="margin-right: 10px;">
+                <i class="fas fa-search"></i>
+            </div>
+            
+            <div class="user-profile-btn" id="userProfileBtn">
+                <i class="far fa-user"></i>
+                <span class="user-greeting" id="userGreetingText"></span>
+            </div>
+            <div class="cart-icon-container" id="openCartBtn">
+                <i class="fas fa-shopping-bag"></i>
+                <span class="cart-badge" id="cartBadge">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="search-modal-overlay" id="searchModalOverlay">
+        <div class="auth-box search-box" id="searchBox">
+            <button class="close-auth" id="closeSearchBtn"><i class="fas fa-times"></i></button>
+            <h2>Search Khatfa</h2>
+            <p style="margin-bottom: 20px; opacity: 0.8;">Select a category to find exactly what you need.</p>
+            
+            <div class="category-selector">
+                <button class="cat-btn selected" data-search-cat="all">All Products</button>
+                <button class="cat-btn" data-search-cat="wear">Wear</button>
+                <button class="cat-btn" data-search-cat="furniture">Furniture</button>
+                <button class="cat-btn" data-search-cat="accessories">Accessories</button>
+            </div>
+
+            <input type="text" id="masterSearchInput" placeholder="E.g. Table, Linen, Gold..." class="auth-input" style="font-size: 1.2rem; padding: 15px;">
+            <button class="btn btn-full" id="executeSearchBtn" style="font-size: 1.1rem;"><i class="fas fa-search" style="margin-right: 8px;"></i> Show Results</button>
+        </div>
+    </div>
+
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-box" id="signInBox">
+            <button class="close-auth" id="closeSignInBtn"><i class="fas fa-times"></i></button>
+            <h2>Sign In</h2>
+            <div class="auth-warning" id="authWarningMsg">
+                <i class="fas fa-exclamation-circle" style="margin-right: 5px;"></i> Oops, you need to log in to checkout properly.
+            </div>
+            <div class="error-note" id="loginErrorMsg">
+                <i class="fas fa-times-circle" style="margin-right: 5px;"></i> We do not recognize this email, kindly sign up.
+            </div>
+            <input type="email" id="loginEmail" placeholder="Email Address" class="auth-input">
+            <input type="password" id="loginPassword" placeholder="Password" class="auth-input">
+            <button class="btn btn-full" id="signInBtn">Continue</button>
+            <p class="auth-switch">You don't have an email ? <a id="switchToSignUp">Sign up its for free !</a></p>
+        </div>
+        <div class="auth-box" id="signUpBox">
+            <button class="close-auth" id="closeSignUpBtn"><i class="fas fa-times"></i></button>
+            <h2>Create Account</h2>
+            <div class="input-row">
+                <input type="text" placeholder="First Name" id="regFirstName" class="auth-input">
+                <input type="text" placeholder="Last Name" class="auth-input">
+            </div>
+            <input type="email" placeholder="Email Address" id="regEmail" class="auth-input">
+            <input type="password" placeholder="Password" id="regPassword" class="auth-input">
+            <button class="btn btn-full" id="joinFamilyBtn">Join our family</button>
+        </div>
+    </div>
+
+    <div class="checkout-overlay" id="checkoutOverlay">
+        <div class="checkout-header">
+            <div class="logo" style="font-size: 1.5rem;">KHATFA <span>| Checkout</span></div>
+            <button class="close-checkout" id="closeCheckoutBtn"><i class="fas fa-times"></i> Cancel</button>
+        </div>
+        <div class="checkout-container">
+            
+            <div>
+                <div class="checkout-section">
+                    <h3>Shipping & Location</h3>
+                    <div class="error-note" id="checkoutErrorMsg">
+                        <i class="fas fa-exclamation-triangle" style="margin-right: 5px;"></i> Kindly fill the boxes with required information.
+                    </div>
+                    <div class="checkout-form-group"><label>Full Name</label><input type="text" id="checkoutName" placeholder="Enter your full name"></div>
+                    <div class="checkout-form-group"><label>Street Address</label><input type="text" id="checkoutStreet" placeholder="House number and street name"></div>
+                    <div class="input-row">
+                        <div class="checkout-form-group" style="flex: 1;"><label>City</label>
+                            <select id="checkoutCity">
+                                <option value="">Select City</option><option>Cairo</option><option>Alexandria</option><option>Istanbul</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div class="checkout-form-group" style="flex: 1;"><label>Postal Code</label><input type="text" id="checkoutZip" placeholder="ZIP code"></div>
+                    </div>
+                    <div class="checkout-form-group"><label>Phone</label><input type="tel" id="checkoutPhone" placeholder="+20 123 456 7890"></div>
+                </div>
+
+                <div class="checkout-section" style="margin-top: 2rem;">
+                    <h3>Payment Method</h3>
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="cod" checked onchange="togglePaymentDetails()">
+                            <i class="fas fa-money-bill-wave" style="color: var(--accent); font-size: 1.2rem;"></i>
+                            <span>Pay when you arrive (Cash on Delivery)</span>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="card" onchange="togglePaymentDetails()">
+                            <i class="fas fa-credit-card" style="color: var(--accent); font-size: 1.2rem;"></i>
+                            <span>Pay now (Credit Card)</span>
+                        </label>
+                    </div>
+                    
+                    <div class="credit-card-details" id="creditCardDetails">
+                        <div class="checkout-form-group">
+                            <label>Name on Card</label>
+                            <input type="text" id="ccName" placeholder="Name as it appears on card">
+                        </div>
+                        <div class="checkout-form-group">
+                            <label>Card Number</label>
+                            <input type="text" id="ccNumber" placeholder="XXXX XXXX XXXX XXXX" maxlength="19">
+                        </div>
+                        <div class="input-row">
+                            <div class="checkout-form-group" style="flex: 1;">
+                                <label>Expiry Date</label>
+                                <input type="text" id="ccExpiry" placeholder="MM/YY" maxlength="5">
+                            </div>
+                            <div class="checkout-form-group" style="flex: 1;">
+                                <label>CVV</label>
+                                <input type="text" id="ccCvv" placeholder="123" maxlength="4">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="checkout-section" style="height: fit-content; position: sticky; top: 2rem;">
+                <h3>Order Summary</h3>
+                <div class="order-summary-items" id="checkoutItemsContainer"></div>
+                <div class="price-breakdown">
+                    <div class="price-row"><span>Subtotal</span><span id="checkoutSubtotal">EGP 0</span></div>
+                    <div class="price-row"><span>Shipping</span><span>EGP 150</span></div>
+                    <div class="price-row total"><span>Total</span><span id="checkoutGrandTotal">EGP 0</span></div>
+                </div>
+                <button class="checkout-btn" id="placeOrderBtn" style="margin-top: 1.5rem;">
+                    <i class="fas fa-check-circle"></i> Confirm & Place Order
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="cart-header">
+            <h2>Your Cart</h2>
+            <button class="close-cart" id="closeCartBtn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="cart-items" id="cartItemsContainer"></div>
+        <div class="cart-footer">
+            <div class="cart-total-wrap"><span>Total:</span><span id="cartTotalDisplay">EGP 0</span></div>
+            <button class="checkout-btn" id="cartCheckoutBtn">
+                <i class="fas fa-lock"></i> Proceed to Checkout
+            </button>
+        </div>
+    </div>
+
+
+    <div id="page-search" class="page-view">
+        <div class="search-page-layout">
+            <aside class="filters-sidebar">
+                <h3>Filter By</h3>
+                <div class="filter-group" id="filters-wear">
+                    <h4>Clothing Size</h4>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Small (S)</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Medium (M)</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Large (L)</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> X-Large (XL)</label>
+                    <h4 style="margin-top: 1.5rem;">Fit Type</h4>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Slim Fit</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Oversized</label>
+                </div>
+                <div class="filter-group" id="filters-furniture">
+                    <h4>Dimensions</h4>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Compact Space</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Standard Size</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Oversized / Large</label>
+                    <h4 style="margin-top: 1.5rem;">Material</h4>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Solid Wood</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Tempered Glass</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Premium Velvet</label>
+                </div>
+                <div class="filter-group" id="filters-accessories">
+                    <h4>Category</h4>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Rings</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Bags & Totes</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Bracelets & Cuffs</label>
+                    <h4 style="margin-top: 1.5rem;">Material</h4>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> 18k Gold Plated</label>
+                    <label class="filter-option"><input type="checkbox" onchange="simulateFilter()"> Genuine Leather</label>
+                </div>
+            </aside>
+            <main class="search-results-area">
+                <div class="search-results-header">
+                    <h2 id="searchResultsTitle">All Results</h2>
+                    <span class="search-results-count" id="searchResultsCount">0 items found</span>
+                </div>
+                <div class="products" style="padding: 0;" id="searchGrid"></div>
+            </main>
+        </div>
+    </div>
+
+
+    <div id="page-portal" class="page-view active">
+        <section class="portal-hero">
+            <div class="slogan-container">
+                <h1>Where <span class="highlight">Anatolia</span> Meets the <span class="highlight">Nile</span></h1>
+            </div>
+            <p>The Unified House of Heritage & Luxury Living</p>
+        </section>
+
+        <section class="portal-slideshow-section nav-sound-trigger" onclick="switchPage('page-wear', 'theme-wear')">
+            <div class="slideshow-bg" id="slide-wear">
+                <img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1920" class="active" alt="Wear 1">
+                <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&q=80&w=1920" alt="Wear 2">
+                <img src="https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&q=80&w=1920" alt="Wear 3">
+            </div>
+            <div class="slideshow-overlay">
+                <h2>KHATFA | Wear</h2>
+                <span class="btn-white-outline">Explore Collection</span>
+            </div>
+        </section>
+
+        <section class="portal-slideshow-section nav-sound-trigger" onclick="switchPage('page-furniture', 'theme-furniture')">
+            <div class="slideshow-bg" id="slide-furniture">
+                <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&q=80&w=1920" class="active" alt="Furniture 1">
+                <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&q=80&w=1920" alt="Furniture 2">
+                <img src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&q=80&w=1920" alt="Furniture 3">
+            </div>
+            <div class="slideshow-overlay">
+                <h2>KHATFA | Furniture</h2>
+                <span class="btn-white-outline">Explore Collection</span>
+            </div>
+        </section>
+
+        <section class="portal-slideshow-section nav-sound-trigger" onclick="switchPage('page-accessories', 'theme-accessories')">
+            <div class="slideshow-bg" id="slide-accessories">
+                <img src="https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&q=80&w=1920" class="active" alt="Accessories 1">
+                <img src="https://images.unsplash.com/photo-1599643478514-4a4e06d554c3?auto=format&fit=crop&q=80&w=1920" alt="Accessories 2">
+                <img src="https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=1920" alt="Accessories 3">
+            </div>
+            <div class="slideshow-overlay">
+                <h2>KHATFA | Accessories</h2>
+                <span class="btn-white-outline">Explore Collection</span>
+            </div>
+        </section>
+    </div>
+
+    <div id="page-product" class="page-view">
+        <div class="pdp-container">
+            <div class="pdp-image-col">
+                <img id="pdpImg" src="" alt="Product">
+            </div>
+            <div class="pdp-info-col">
+                <div class="pdp-brand-tag" id="pdpBrand">Khatfa Collection</div>
+                <h1 class="pdp-title" id="pdpTitle">Product Title</h1>
+                <div class="pdp-price" id="pdpPrice">EGP 0</div>
+                <div class="pdp-desc" id="pdpDesc">Detailed product description goes here.</div>
+                <ul class="pdp-features" id="pdpFeatures"></ul>
+                <div class="pdp-actions">
+                    <button id="pdpAddToCartBtn" class="btn" style="flex: 1; padding: 15px; font-size: 1.1rem;">
+                        <i class="fas fa-shopping-bag" style="margin-right: 10px;"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="related-section">
+            <h3>You might also like</h3>
+            <div class="products" style="padding: 2rem 0;" id="pdpRelatedGrid"></div>
+        </div>
+    </div>
+
+    <div id="page-wear" class="page-view">
+        <div class="products-container-full"><section class="products" id="grid-wear" style="padding:0;"></section></div>
+    </div>
+
+    <div id="page-furniture" class="page-view">
+        <div class="products-container-full"><section class="products" id="grid-furniture" style="padding:0;"></section></div>
+    </div>
+
+    <div id="page-accessories" class="page-view">
+        <div class="products-container-full"><section class="products" id="grid-accessories" style="padding:0;"></section></div>
+    </div>
+
+    <footer>
+        <div style="text-align: center; padding: 2rem; opacity: 0.6; border-top: 1px solid var(--hdr-border); margin-top: 4rem;">
+            &copy; 2026 KHATFA | خطفه. All Rights Reserved.<br>
+            <span style="font-size: 0.75rem;">(All stock imagery provided copyright-free via Unsplash)</span>
+        </div>
+    </footer>
+
+    <script>
+        // --- SOUND ENGINE ---
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+        function initAudio() { if (!audioCtx) { audioCtx = new AudioContext(); } }
+        function playSound(freq, type, duration, vol) {
+            try {
+                initAudio(); const osc = audioCtx.createOscillator(); const gainNode = audioCtx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                if (type === 'sine') { osc.frequency.exponentialRampToValueAtTime(freq / 2, audioCtx.currentTime + duration); }
+                gainNode.gain.setValueAtTime(vol, audioCtx.currentTime); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gainNode); gainNode.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+        const playActionSound = () => playSound(1000, 'sine', 0.15, 0.2); 
+        const playNavSound = () => playSound(600, 'triangle', 0.1, 0.1);  
+        const playSuccessSound = () => { playSound(800, 'sine', 0.1, 0.15); setTimeout(() => playSound(1200, 'sine', 0.2, 0.2), 100); };
+        const playDeleteSound = () => playSound(200, 'sawtooth', 0.1, 0.15);
+        document.body.addEventListener('click', initAudio, { once: true });
+
+        // --- HOMEPAGE CINEMATIC SLIDESHOW ENGINE ---
+        function initSlideshows() {
+            const groups = ['slide-wear', 'slide-furniture', 'slide-accessories'];
+            groups.forEach(groupId => {
+                let current = 0;
+                const images = document.querySelectorAll(`#${groupId} img`);
+                if(images.length > 1) {
+                    setInterval(() => {
+                        images[current].classList.remove('active');
+                        current = (current + 1) % images.length;
+                        images[current].classList.add('active');
+                    }, 4500); 
+                }
+            });
+        }
+        initSlideshows();
+
+        // --- JAVASCRIPT PRODUCT DATABASE ---
+        const productsDB = {
+            'f1': { id: 'f1', category: 'furniture', theme: 'theme-furniture', page: 'page-furniture', name: 'ترابيزة سطح زجاجي', price: 4500, img: 'https://i.postimg.cc/3W7mZcWm/Screenshot-20260423-215408.jpg', brand: 'KHATFA | Furniture', desc: 'A masterpiece of modern design. This elegant glass-top dining table brings light and sophistication to any living space, blending premium craftsmanship with a timeless aesthetic perfect for family gatherings.', features: ['Premium Tempered Glass Top', 'Durable modern base design', 'Easy to clean surface', 'Comfortably seats 6-8 people'] },
+            'f2': { id: 'f2', category: 'furniture', theme: 'theme-furniture', page: 'page-furniture', name: '2 بوف داخلين سطح زجاجي', price: 18000, img: 'https://i.postimg.cc/jCKPhFCf/Screenshot-20260423-215417.jpg', brand: 'KHATFA | Furniture', desc: 'A highly functional and stylish addition to your home. This luxurious set features two comfortably upholstered poufs that nest perfectly beneath a sleek glass-top frame, providing extra seating without sacrificing space.', features: ['Space-saving nesting design', 'High-density foam upholstery', 'Sturdy glass and metal frame', 'Versatile living room centerpiece'] },
+            'f3': { id: 'f3', category: 'furniture', theme: 'theme-furniture', page: 'page-furniture', name: 'برنتر hp deskjet advantage', price: 15000, img: 'https://i.postimg.cc/JtmZQ2tk/Screenshot-20260423-215448.jpg', brand: 'KHATFA | Office', desc: 'The ultimate home office essential. This HP DeskJet Ink Advantage printer provides crisp, professional-quality documents and photos, seamlessly integrating into your modern workspace aesthetic.', features: ['Wireless printing capabilities', 'High-yield ink advantage', 'Sleek, low-profile design', 'Scanner and copier included'] },
+            'w1': { id: 'w1', category: 'wear', theme: 'theme-wear', page: 'page-wear', name: 'Anatolian Linen Trench', price: 3200, img: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?auto=format&fit=crop&q=80&w=600', brand: 'KHATFA | Wear', desc: 'A perfectly tailored linen trench coat offering breathable elegance. Designed for the transitional seasons, it drapes beautifully and adds a layer of sophistication to any outfit.', features: ['100% Organic Linen', 'Double-breasted front', 'Adjustable waist belt', 'Dry clean only'] },
+            'w2': { id: 'w2', category: 'wear', theme: 'theme-wear', page: 'page-wear', name: 'Bosphorus Silk Gown', price: 5500, img: 'https://images.unsplash.com/photo-1550639525-c97d455acf70?auto=format&fit=crop&q=80&w=600', brand: 'KHATFA | Wear', desc: 'Fluid and striking. This silk gown moves like water, featuring subtle heritage-inspired embroidery at the cuffs. Ideal for formal evenings and special occasions.', features: ['Pure Mulberry Silk', 'Hand-stitched detailing', 'Invisible side zipper', 'Flowing modest silhouette'] },
+            'w3': { id: 'w3', category: 'wear', theme: 'theme-wear', page: 'page-wear', name: 'Cairo Wool Blazer', price: 4100, img: 'https://images.unsplash.com/photo-1495385794356-15371f348c31?auto=format&fit=crop&q=80&w=600', brand: 'KHATFA | Wear', desc: 'Sharp, structured, and commanding. The Cairo wool blazer is an essential layering piece that instantly elevates your professional or casual wardrobe.', features: ['Premium Wool Blend', 'Satin inner lining', 'Structured shoulders', 'Classic tailored fit'] },
+            'a1': { id: 'a1', category: 'accessories', theme: 'theme-accessories', page: 'page-accessories', name: 'Luxor Gold Cuff', price: 2500, img: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&q=80&w=600', brand: 'KHATFA | Accessories', desc: 'A striking statement piece inspired by Pharaonic jewelry. This bold, polished gold cuff wraps elegantly around the wrist, catching the light from every angle.', features: ['18k Gold Plated Brass', 'Hypoallergenic material', 'Adjustable fit', 'Tarnish resistant'] },
+            'a2': { id: 'a2', category: 'accessories', theme: 'theme-accessories', page: 'page-accessories', name: 'Iznik Leather Tote', price: 4800, img: 'https://images.unsplash.com/photo-1599643478514-4a4e06d554c3?auto=format&fit=crop&q=80&w=600', brand: 'KHATFA | Accessories', desc: 'Crafted from supple, full-grain leather, this tote is spacious enough for your daily essentials while maintaining a sleek, structured profile.', features: ['Full-grain calfskin leather', 'Suede interior lining', 'Gold-tone hardware', 'Includes detachable pouch'] },
+            'a3': { id: 'a3', category: 'accessories', theme: 'theme-accessories', page: 'page-accessories', name: 'Nile Diamond Ring', price: 12000, img: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&q=80&w=600', brand: 'KHATFA | Accessories', desc: 'An exquisite band featuring a continuous wave motif encrusted with ethically sourced diamonds, representing the eternal flow of the river Nile.', features: ['Solid 14k White Gold', 'VS1 clarity diamonds', 'Wave motif design', 'Comes with authenticity certificate'] }
+        };
+
+        function renderCategoryGrids() {
+            const grids = { wear: document.getElementById('grid-wear'), furniture: document.getElementById('grid-furniture'), accessories: document.getElementById('grid-accessories') };
+            Object.keys(grids).forEach(k => grids[k].innerHTML = ''); 
+            Object.values(productsDB).forEach(p => {
+                const cardHTML = `<div class="product-card"><div class="product-image-container" onclick="openProductPage('${p.id}')"><img src="${p.img}" alt="${p.name}"></div><h3 class="product-title">${p.name}</h3><p class="product-price">EGP ${p.price.toLocaleString()}</p><button class="btn-outline" onclick="addToCartFromData('${p.id}', '${p.name}', ${p.price}, '${p.img}')">Add to Cart</button></div>`;
+                grids[p.category].insertAdjacentHTML('beforeend', cardHTML);
+            });
+        }
+        renderCategoryGrids();
+
+        // --- SPA VIEW CONTROLLER ---
+        let lastCategoryPage = 'page-portal'; let lastTheme = 'theme-portal';
+
+        window.switchPage = function(pageId, themeClass) {
+            playNavSound();
+            if(pageId !== 'page-product' && pageId !== 'page-search' && pageId !== 'page-portal') { lastCategoryPage = pageId; lastTheme = themeClass; }
+            document.querySelectorAll('.page-view').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active'); document.body.className = themeClass;
+            const backBtn = document.getElementById('backBtn');
+            if(pageId === 'page-portal') { backBtn.style.display = 'none'; } else { backBtn.style.display = 'inline-block'; }
+            window.scrollTo(0, 0);
+        };
+
+        window.goBackToCategory = function() {
+            if (document.getElementById('page-product').classList.contains('active') || document.getElementById('page-search').classList.contains('active')) {
+                switchPage(lastCategoryPage, lastTheme);
+            } else { switchPage('page-portal', 'theme-portal'); }
+        };
+
+        window.openProductPage = function(productId) {
+            const product = productsDB[productId]; if(!product) return;
+            playActionSound();
+            document.getElementById('pdpImg').src = product.img; document.getElementById('pdpBrand').innerText = product.brand;
+            document.getElementById('pdpTitle').innerText = product.name; document.getElementById('pdpPrice').innerText = `EGP ${product.price.toLocaleString()}`;
+            document.getElementById('pdpDesc').innerText = product.desc;
+            const featuresList = document.getElementById('pdpFeatures'); featuresList.innerHTML = '';
+            product.features.forEach(f => { featuresList.insertAdjacentHTML('beforeend', `<li><i class="fas fa-check-circle"></i> ${f}</li>`); });
+            document.getElementById('pdpAddToCartBtn').onclick = function() { addToCartFromData(product.id, product.name, product.price, product.img); };
+
+            const relatedGrid = document.getElementById('pdpRelatedGrid'); relatedGrid.innerHTML = ''; let relatedCount = 0;
+            Object.values(productsDB).forEach(p => {
+                if(p.category === product.category && p.id !== product.id && relatedCount < 3) {
+                    relatedCount++;
+                    relatedGrid.insertAdjacentHTML('beforeend', `<div class="product-card"><div class="product-image-container" onclick="openProductPage('${p.id}')"><img src="${p.img}" alt="${p.name}"></div><h3 class="product-title">${p.name}</h3><p class="product-price">EGP ${p.price.toLocaleString()}</p><button class="btn-outline" onclick="addToCartFromData('${p.id}', '${p.name}', ${p.price}, '${p.img}')">Add to Cart</button></div>`);
+                }
+            });
+            document.querySelector('.related-section').style.display = relatedCount === 0 ? 'none' : 'block';
+            switchPage('page-product', product.theme);
+        };
+
+        // --- SMART SEARCH SYSTEM ---
+        let selectedSearchCategory = 'all';
+        const searchModal = document.getElementById('searchModalOverlay');
+        
+        document.getElementById('openSearchModalBtn').addEventListener('click', () => {
+            playNavSound(); searchModal.classList.add('active'); document.getElementById('masterSearchInput').focus();
+        });
+        document.getElementById('closeSearchBtn').addEventListener('click', () => {
+            playNavSound(); searchModal.classList.remove('active');
+        });
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                playNavSound();
+                document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedSearchCategory = this.getAttribute('data-search-cat');
+            });
+        });
+
+        document.getElementById('executeSearchBtn').addEventListener('click', executeSearch);
+        document.getElementById('masterSearchInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') executeSearch(); });
+
+        function executeSearch() {
+            playActionSound();
+            const query = document.getElementById('masterSearchInput').value.toLowerCase().trim();
+            searchModal.classList.remove('active');
+            
+            document.querySelectorAll('.filter-group').forEach(fg => fg.classList.remove('active'));
+            if(selectedSearchCategory !== 'all') {
+                document.getElementById(`filters-${selectedSearchCategory}`).classList.add('active');
+            }
+
+            let theme = 'theme-portal';
+            if(selectedSearchCategory === 'wear') theme = 'theme-wear';
+            if(selectedSearchCategory === 'furniture') theme = 'theme-furniture';
+            if(selectedSearchCategory === 'accessories') theme = 'theme-accessories';
+            
+            const titleElement = document.getElementById('searchResultsTitle');
+            if(selectedSearchCategory === 'all') titleElement.innerText = "All Results";
+            else titleElement.innerText = `Search: KHATFA | ${selectedSearchCategory.charAt(0).toUpperCase() + selectedSearchCategory.slice(1)}`;
+            
+            renderSearchResults(query, selectedSearchCategory);
+            switchPage('page-search', theme);
+        }
+
+        window.simulateFilter = function() {
+            playNavSound();
+            const grid = document.getElementById('searchGrid');
+            grid.style.opacity = '0.3';
+            setTimeout(() => { grid.style.opacity = '1'; }, 300);
+        }
+
+        function renderSearchResults(query, category) {
+            const grid = document.getElementById('searchGrid');
+            grid.innerHTML = '';
+            let count = 0;
+
+            Object.values(productsDB).forEach(p => {
+                const matchesCategory = category === 'all' || p.category === category;
+                const matchesQuery = query === '' || p.name.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query);
+                
+                if(matchesCategory && matchesQuery) {
+                    count++;
+                    grid.insertAdjacentHTML('beforeend', `<div class="product-card"><div class="product-image-container" onclick="openProductPage('${p.id}')"><img src="${p.img}" alt="${p.name}"></div><h3 class="product-title">${p.name}</h3><p class="product-price">EGP ${p.price.toLocaleString()}</p><button class="btn-outline" onclick="addToCartFromData('${p.id}', '${p.name}', ${p.price}, '${p.img}')">Add to Cart</button></div>`);
+                }
+            });
+
+            document.getElementById('searchResultsCount').innerText = `${count} items found`;
+            if(count === 0) {
+                grid.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 3rem; color:var(--text); opacity:0.6;"><h3>No exact matches found.</h3><p>Try adjusting your search terms or filters.</p></div>`;
+            }
+        }
+
+        // --- CART SYSTEM ---
+        let cart = JSON.parse(localStorage.getItem('khatfa_cart_online')) || [];
+        const cartDrawer = document.getElementById('cartDrawer'); const cartOverlay = document.getElementById('cartOverlay'); const cartBadge = document.getElementById('cartBadge');
+
+        function openCart() { playNavSound(); cartDrawer.classList.add('active'); cartOverlay.classList.add('active'); }
+        function closeCart() { playNavSound(); cartDrawer.classList.remove('active'); cartOverlay.classList.remove('active'); }
+        document.getElementById('openCartBtn').addEventListener('click', openCart); document.getElementById('closeCartBtn').addEventListener('click', closeCart); cartOverlay.addEventListener('click', closeCart);
+
+        window.addToCartFromData = function(id, name, price, img) {
+            playActionSound(); const iconBtn = document.getElementById('openCartBtn');
+            iconBtn.classList.remove('animate-bounce'); void iconBtn.offsetWidth; iconBtn.classList.add('animate-bounce');
+            cart.push({ id: id, name: name, price: parseInt(price), img: img });
+            localStorage.setItem('khatfa_cart_online', JSON.stringify(cart)); renderCart(); setTimeout(() => openCart(), 300); 
+        };
+
+        window.removeItem = function(index) { playDeleteSound(); cart.splice(index, 1); localStorage.setItem('khatfa_cart_online', JSON.stringify(cart)); renderCart(); };
+
+        function renderCart() {
+            const container = document.getElementById('cartItemsContainer'); container.innerHTML = ''; let total = 0;
+            if (cart.length === 0) { container.innerHTML = '<p class="empty-cart-msg">Your cart is currently empty.</p>'; } 
+            else {
+                cart.forEach((item, index) => {
+                    total += item.price;
+                    container.insertAdjacentHTML('beforeend', `<div class="cart-item"><img src="${item.img}" alt="${item.name}"><div class="cart-item-details"><div class="cart-item-title">${item.name}</div><div class="cart-item-price">EGP ${item.price.toLocaleString()}</div></div><button class="remove-item" onclick="removeItem(${index})"><i class="fas fa-trash"></i></button></div>`);
+                });
+            }
+            cartBadge.innerText = cart.length; document.getElementById('cartTotalDisplay').innerText = `EGP ${total.toLocaleString()}`;
+        }
+        renderCart();
+
+        // --- PAYMENT TOGGLE SYSTEM ---
+        window.togglePaymentDetails = function() {
+            playNavSound();
+            const method = document.querySelector('input[name="payment_method"]:checked').value;
+            const detailsBox = document.getElementById('creditCardDetails');
+            if(method === 'card') {
+                detailsBox.classList.add('active');
+            } else {
+                detailsBox.classList.remove('active');
+            }
+        }
+
+        // --- AUTH & LOCAL DB ---
+        let usersDB = JSON.parse(localStorage.getItem('khatfa_users')) || [];
+        const userGreetingText = document.getElementById('userGreetingText'); const authOverlay = document.getElementById('authOverlay');
+        const authWarningMsg = document.getElementById('authWarningMsg'); const loginErrorMsg = document.getElementById('loginErrorMsg'); const checkoutOverlay = document.getElementById('checkoutOverlay');
+        
+        function checkLoginStatus() {
+            const savedName = localStorage.getItem('khatfa_user_name');
+            if (savedName) { userGreetingText.innerText = `Hi, ${savedName}`; userGreetingText.style.display = 'inline'; return true; } 
+            else { userGreetingText.style.display = 'none'; return false; }
+        }
+        checkLoginStatus();
+
+        function openAuthFlow(showWarning = false) {
+            loginErrorMsg.style.display = 'none'; authOverlay.classList.add('active'); 
+            document.getElementById('signInBox').classList.add('active'); document.getElementById('signUpBox').classList.remove('active');
+            authWarningMsg.style.display = showWarning ? 'block' : 'none';
+        }
+
+        document.getElementById('userProfileBtn').addEventListener('click', () => {
+            playNavSound();
+            if (checkLoginStatus()) { if(confirm("Would you like to log out?")) { localStorage.removeItem('khatfa_user_name'); checkLoginStatus(); playDeleteSound(); } } 
+            else { openAuthFlow(false); }
+        });
+
+        function closeAuth() { playNavSound(); authOverlay.classList.remove('active'); setTimeout(() => { document.getElementById('signInBox').classList.remove('active'); document.getElementById('signUpBox').classList.remove('active'); }, 300); }
+        document.getElementById('closeSignInBtn').addEventListener('click', closeAuth); document.getElementById('closeSignUpBtn').addEventListener('click', closeAuth);
+        document.getElementById('switchToSignUp').addEventListener('click', () => { playNavSound(); loginErrorMsg.style.display = 'none'; document.getElementById('signInBox').classList.remove('active'); document.getElementById('signUpBox').classList.add('active'); });
+
+        document.getElementById('signInBtn').addEventListener('click', () => { 
+            const emailInput = document.getElementById('loginEmail').value.trim();
+            const user = usersDB.find(u => u.email.toLowerCase() === emailInput.toLowerCase());
+            if(user) { loginErrorMsg.style.display = 'none'; playSuccessSound(); localStorage.setItem('khatfa_user_name', user.name); checkLoginStatus(); authOverlay.classList.remove('active'); } 
+            else { playDeleteSound(); loginErrorMsg.style.display = 'block'; }
+        });
+
+        document.getElementById('joinFamilyBtn').addEventListener('click', () => {
+            const firstName = document.getElementById('regFirstName').value.trim(); const email = document.getElementById('regEmail').value.trim();
+            if(firstName === "" || email === "") { alert("Please fill out your First Name and Email!"); return; }
+            if(usersDB.find(u => u.email.toLowerCase() === email.toLowerCase())) { alert("This email is already registered! Please sign in instead."); return; }
+            usersDB.push({name: firstName, email: email}); localStorage.setItem('khatfa_users', JSON.stringify(usersDB));
+            playSuccessSound(); localStorage.setItem('khatfa_user_name', firstName); checkLoginStatus(); authOverlay.classList.remove('active');
+            if(authWarningMsg.style.display === 'block') setTimeout(openCheckoutPage, 500);
+        });
+
+        // --- CHECKOUT ---
+        const checkoutErrorMsg = document.getElementById('checkoutErrorMsg');
+
+        function openCheckoutPage() {
+            cartDrawer.classList.remove('active'); cartOverlay.classList.remove('active'); checkoutErrorMsg.style.display = 'none'; 
+            const container = document.getElementById('checkoutItemsContainer'); container.innerHTML = ''; let subtotal = 0; const shipping = 150; 
+            cart.forEach(item => {
+                subtotal += item.price;
+                container.insertAdjacentHTML('beforeend', `<div class="summary-item"><span class="summary-item-title">${item.name}</span><span class="summary-item-price">EGP ${item.price.toLocaleString()}</span></div>`);
+            });
+            document.getElementById('checkoutSubtotal').innerText = `EGP ${subtotal.toLocaleString()}`; document.getElementById('checkoutGrandTotal').innerText = `EGP ${(subtotal + shipping).toLocaleString()}`;
+            const savedName = localStorage.getItem('khatfa_user_name'); if(savedName) document.getElementById('checkoutName').value = savedName;
+            checkoutOverlay.classList.add('active'); playActionSound();
+        }
+
+        document.getElementById('cartCheckoutBtn').addEventListener('click', () => {
+            if (cart.length === 0) { alert("Your cart is empty! Add some items first."); return; }
+            if (checkLoginStatus()) { openCheckoutPage(); } else { cartDrawer.classList.remove('active'); cartOverlay.classList.remove('active'); openAuthFlow(true); playDeleteSound(); }
+        });
+
+        document.getElementById('closeCheckoutBtn').addEventListener('click', () => { playNavSound(); checkoutOverlay.classList.remove('active'); });
+        
+        document.getElementById('placeOrderBtn').addEventListener('click', () => {
+            const name = document.getElementById('checkoutName').value.trim(); 
+            const street = document.getElementById('checkoutStreet').value.trim(); 
+            const city = document.getElementById('checkoutCity').value.trim(); 
+            const zip = document.getElementById('checkoutZip').value.trim(); 
+            const phone = document.getElementById('checkoutPhone').value.trim();
+
+            // Validate Shipping Info
+            if (name === "" || street === "" || city === "" || zip === "" || phone === "") {
+                playDeleteSound(); 
+                checkoutErrorMsg.innerText = "Kindly fill the boxes with required information.";
+                checkoutErrorMsg.style.display = 'block'; 
+                document.getElementById('checkoutOverlay').scrollTo(0,0); 
+                return;
+            }
+
+            // Validate Payment Info if Credit Card is selected
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            if(paymentMethod === 'card') {
+                const ccName = document.getElementById('ccName').value.trim();
+                const ccNum = document.getElementById('ccNumber').value.trim();
+                const ccExp = document.getElementById('ccExpiry').value.trim();
+                const ccCvv = document.getElementById('ccCvv').value.trim();
+
+                if(ccName === "" || ccNum === "" || ccExp === "" || ccCvv === "") {
+                    playDeleteSound(); 
+                    checkoutErrorMsg.innerText = "Please fill out all Credit Card details.";
+                    checkoutErrorMsg.style.display = 'block'; 
+                    document.getElementById('checkoutOverlay').scrollTo(0,0); 
+                    return;
+                }
+            }
+
+            checkoutErrorMsg.style.display = 'none'; 
+            playSuccessSound(); 
+            alert("Success! Your order has been placed. Thank you for shopping with KHATFA!");
+            cart = []; localStorage.setItem('khatfa_cart_online', JSON.stringify(cart)); renderCart(); checkoutOverlay.classList.remove('active'); switchPage('page-portal', 'theme-portal');
+        });
+    </script>
+</body>
+</html>
